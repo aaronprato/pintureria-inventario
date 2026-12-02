@@ -48,6 +48,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "corsheaders",
     "rest_framework",
+    "comun.apps.ComunConfig",
     "usuarios.apps.UsuariosConfig",
     "catalogo.apps.CatalogoConfig",
     "inventario.apps.InventarioConfig",
