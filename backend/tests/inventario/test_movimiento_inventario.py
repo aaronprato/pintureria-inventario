@@ -104,7 +104,7 @@ def test_no_permite_dos_movimientos_para_el_mismo_ajuste(usuario, presentacion, 
 
 
 @pytest.mark.django_db
-def test_tipo_de_compra_queda_rechazado_hasta_modelar_compras(usuario, presentacion, ajuste):
+def test_movimiento_de_compra_exige_detalle_de_compra(usuario, presentacion):
     with pytest.raises(IntegrityError), transaction.atomic():
         construir_movimiento(
             usuario,
@@ -113,5 +113,4 @@ def test_tipo_de_compra_queda_rechazado_hasta_modelar_compras(usuario, presentac
             cantidad=Decimal("1.000"),
             saldo_anterior=Decimal("0.000"),
             saldo_resultante=Decimal("1.000"),
-            ajuste_inventario=ajuste,
         ).save()

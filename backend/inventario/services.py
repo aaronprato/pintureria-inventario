@@ -25,7 +25,7 @@ def _cuantizar_cantidad(valor) -> Decimal:
     return cantidad.quantize(PRECISION_CANTIDAD, rounding=ROUND_HALF_UP)
 
 
-def _saldo_actual(presentacion: Presentacion) -> Decimal:
+def saldo_actual(presentacion: Presentacion) -> Decimal:
     saldo = (
         MovimientoInventario.objects.filter(presentacion=presentacion)
         .order_by("-id")
@@ -62,7 +62,7 @@ def registrar_ajuste(
 
     with transaction.atomic():
         presentacion_bloqueada = Presentacion.objects.select_for_update().get(pk=presentacion.pk)
-        saldo_anterior = _saldo_actual(presentacion_bloqueada)
+        saldo_anterior = saldo_actual(presentacion_bloqueada)
 
         if tipo == "ajuste_positivo":
             saldo_resultante = saldo_anterior + cantidad
