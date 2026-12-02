@@ -90,7 +90,7 @@ def test_no_permite_dos_movimientos_para_el_mismo_detalle(usuario, presentacion,
 
 
 @pytest.mark.django_db
-def test_ventas_siguen_rechazadas_hasta_modelar_ventas(usuario, presentacion):
+def test_salida_venta_sin_detalle_es_rechazada(usuario, presentacion):
     with pytest.raises(IntegrityError), transaction.atomic():
         construir_movimiento(
             usuario,

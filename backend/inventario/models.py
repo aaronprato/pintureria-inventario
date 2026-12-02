@@ -151,6 +151,13 @@ class MovimientoInventario(models.Model):
         on_delete=models.PROTECT,
         related_name="movimiento",
     )
+    detalle_venta = models.ForeignKey(
+        "ventas.DetalleVenta",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="movimiento",
+    )
     ajuste_inventario = models.ForeignKey(
         AjusteInventario,
         null=True,
@@ -204,12 +211,20 @@ class MovimientoInventario(models.Model):
                     Q(
                         tipo="entrada_compra",
                         detalle_compra__isnull=False,
+                        detalle_venta__isnull=True,
+                        ajuste_inventario__isnull=True,
+                    )
+                    | Q(
+                        tipo__in=("salida_venta", "anulacion_venta"),
+                        detalle_venta__isnull=False,
+                        detalle_compra__isnull=True,
                         ajuste_inventario__isnull=True,
                     )
                     | Q(
                         tipo__in=TIPOS_AJUSTE,
                         ajuste_inventario__isnull=False,
                         detalle_compra__isnull=True,
+                        detalle_venta__isnull=True,
                     )
                 ),
                 name="inventario_movimiento_origen_valido",
@@ -218,6 +233,11 @@ class MovimientoInventario(models.Model):
                 fields=["detalle_compra"],
                 condition=Q(detalle_compra__isnull=False),
                 name="inventario_movimiento_compra_unico",
+            ),
+            models.UniqueConstraint(
+                fields=["detalle_venta", "tipo"],
+                condition=Q(detalle_venta__isnull=False),
+                name="inventario_movimiento_venta_tipo_unico",
             ),
             models.UniqueConstraint(
                 fields=["ajuste_inventario"],
