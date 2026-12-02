@@ -72,20 +72,25 @@ Los permisos se validan en el backend, no solo ocultando opciones en la interfaz
 * **RNF-01 Rendimiento:** Las búsquedas en el catálogo y la adición de renglones al carrito responden en menos de 1 segundo con un catálogo de hasta 5.000 presentaciones.
 * **RNF-02 Seguridad:** Contraseñas almacenadas con hash, autenticación por token (JWT) y control de acceso por roles (RBAC) en el backend.
 * **RNF-03 Integridad:** Las operaciones que afectan inventario (compras, ventas, anulaciones, ajustes) son atómicas y bloquean la fila de la presentación afectada para evitar saldos erróneos con operaciones simultáneas.
-* **RNF-04 Trazabilidad:** Todo registro conserva `creado_en`, `actualizado_en`, `creado_por` y `actualizado_por`.
+* **RNF-04 Trazabilidad:** Todo registro de negocio mutable conserva `creado_en` (o `date_joined` en `Usuario`), `actualizado_en`, `creado_por` y `actualizado_por`. El Kardex es inmutable (RN-02): solo conserva `creado_en` y `creado_por`, sin campos de actualización. Las tablas de infraestructura de Django no se rigen por esta regla.
 * **RNF-05 Usabilidad:** Interfaz web en español, responsiva y de navegación rápida.
 * **RNF-06 Preparación para el futuro:** La API debe ser sin estado y las ventas deben tener un identificador único (UUID) generado de forma que permita, en la Fase 2, registrar ventas sin conexión y sincronizarlas sin duplicarlas.
 
 ### 3.4 Reglas de negocio
 
 * **RN-01 Sin stock negativo:** No se puede confirmar una venta, ajuste o merma que deje la existencia de una presentación por debajo de cero.
-* **RN-02 Kardex inmutable:** Ningún usuario, incluido el Administrador, puede editar o borrar un movimiento de Kardex. Las correcciones se hacen con un movimiento de ajuste o con la anulación de la venta.
-* **RN-03 Moneda base:** Los precios de venta y los costos se manejan en **dólares (USD)**. El monto en bolívares se calcula con la tasa del día registrada por el Administrador y se guarda en cada venta para que el historial no cambie si la tasa cambia después.
+* **RN-02 Kardex inmutable:** Ningún usuario, incluido el Administrador, puede editar o borrar un movimiento de Kardex. Las correcciones se hacen con un movimiento de ajuste o con la anulación de la venta. Por eso el Kardex no tiene campos `actualizado_en` ni `actualizado_por`.
+* **RN-03 Moneda base:** Los precios de venta y los costos se manejan en **dólares (USD)**. El monto en bolívares se calcula con la tasa del día registrada por el Administrador; cada venta guarda el **valor de la tasa usada** como dato histórico, de modo que el historial no cambie si la tasa se corrige después. Los precios unitarios y costos usados también se conservan como valores históricos, y los totales se calculan a partir de ellos sin almacenarse.
 * **RN-04 Costo promedio ponderado:** Se recalcula únicamente al confirmar compras. Las ventas, ajustes y anulaciones no lo modifican.
 * **RN-05 Descuentos:** El límite de descuento del Vendedor es un parámetro configurable (valor inicial: 5 %).
 * **RN-06 Documentos completos:** Una venta o una compra debe tener al menos un renglón y todos los renglones deben tener cantidad mayor a cero.
 * **RN-07 Productos con historial:** Los productos, presentaciones y proveedores con movimientos o documentos asociados no se eliminan, solo se desactivan.
 * **RN-08 Venta a consumidor final:** En el MVP las ventas no se asocian a clientes registrados.
+* **RN-09 Stock derivado del Kardex:** La existencia actual de una presentación no se almacena en `Presentacion`; se obtiene del Kardex. El último `saldo_resultante` debe coincidir con la suma de los movimientos con signo y nunca puede ser negativo.
+* **RN-10 Compras confirmadas:** Una compra confirmada no se anula ni se edita en el MVP; las correcciones se registran con ajustes de inventario. Es una limitación conocida.
+* **RN-11 Identificación de documentos:** Cada venta tiene un número correlativo único. Cada compra registra el número de factura del proveedor y la fecha del documento; el número de factura es único por proveedor.
+* **RN-12 Valores históricos:** Las ventas y compras conservan los precios y costos unitarios usados; la venta conserva además la tasa aplicada. Los totales se calculan a partir de esos valores y no se almacenan.
+* **RN-13 Reportes y anulaciones:** Las ventas anuladas no se incluyen en los reportes de ventas por día ni en los productos más vendidos. Sus movimientos permanecen en el Kardex como evidencia de la anulación.
 
 ---
 
@@ -124,6 +129,8 @@ Funcionalidades deseadas que se abordarán después de tener el MVP funcionando:
 * El MVP maneja un solo almacén o sede.
 * El límite inicial de descuento del Vendedor es 5 %.
 * Los ajustes de inventario los registran directamente el Administrador y el Almacenista; la aprobación formal queda para la Fase 2.
+* Las compras confirmadas no se anulan en el MVP; se corrigen con ajustes de inventario. Un error de costo requiere revisión manual porque el costo promedio solo se recalcula al confirmar compras.
+* La zona horaria de operación se asume como `America/Caracas` para determinar la tasa del día y filtrar reportes por fecha.
 
 ---
 

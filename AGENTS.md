@@ -47,7 +47,7 @@
 - Moneda base USD. Sin tasa de cambio registrada para el día no se pueden registrar ventas; guardar en la venta la tasa usada.
 - Cada venta registra un solo método de pago.
 - Operaciones de stock: atómicas y con bloqueo de fila (`select_for_update`).
-- Todo registro conserva `creado_en`, `actualizado_en`, `creado_por` y `actualizado_por`.
+- Todo registro de negocio mutable conserva `creado_en` (o `date_joined` en `Usuario`), `actualizado_en`, `creado_por` y `actualizado_por`; el Kardex solo conserva `creado_en` y `creado_por` por ser inmutable.
 - Productos, presentaciones y proveedores con historial no se eliminan: se desactivan. Preferir `on_delete=PROTECT`.
 - La anulación de una venta genera movimientos inversos y deja la venta en estado "anulada"; no borra nada.
 
