@@ -23,15 +23,14 @@ CAMPO_CANTIDAD = DecimalField(max_digits=14, decimal_places=3)
 def presentaciones_con_stock():
     """Devuelve presentaciones con existencia y alerta de stock en una sola consulta.
 
-    La existencia se toma del último saldo del Kardex ordenado por fecha e id.
-    El desempate por id garantiza un resultado determinista ante movimientos
-    creados en el mismo instante.
+    La existencia se toma del último saldo del Kardex ordenado por id, igual que
+    los servicios de inventario.
     """
     from inventario.models import MovimientoInventario
 
     ultimo_saldo = (
         MovimientoInventario.objects.filter(presentacion=OuterRef("pk"))
-        .order_by("-creado_en", "-id")
+        .order_by("-id")
         .values("saldo_resultante")[:1]
     )
 

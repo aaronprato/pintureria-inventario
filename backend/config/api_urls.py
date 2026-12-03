@@ -15,6 +15,7 @@ from catalogo.views import (
     UnidadMedidaViewSet,
 )
 from config.views import salud
+from inventario.views import AjusteInventarioViewSet, MovimientoInventarioViewSet
 from usuarios.views import logout, me
 
 router = DefaultRouter()
@@ -30,6 +31,12 @@ router.register(
 )
 router.register("productos", ProductoViewSet, basename="producto")
 router.register("presentaciones", PresentacionViewSet, basename="presentacion")
+router.register(
+    "inventario/movimientos",
+    MovimientoInventarioViewSet,
+    basename="movimiento-inventario",
+)
+router.register("inventario/ajustes", AjusteInventarioViewSet, basename="ajuste-inventario")
 
 urlpatterns = [
     path("salud/", salud, name="salud"),

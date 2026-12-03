@@ -274,6 +274,52 @@ def test_presentacion_inactiva_no_se_marca_bajo_stock(
 
 
 @pytest.mark.django_db
+def test_filtro_bajo_stock_solo_incluye_presentaciones_activas_en_el_minimo(
+    cliente_administrador,
+    usuario,
+    crear_presentacion,
+    producto,
+    formato,
+    otro_formato,
+):
+    en_minimo = crear_presentacion(
+        producto,
+        formato,
+        sku="SKU-FILTRO-MINIMO",
+        stock_minimo=Decimal("3.000"),
+    )
+    sobre_minimo = crear_presentacion(
+        producto,
+        otro_formato,
+        sku="SKU-FILTRO-SOBRE",
+        stock_minimo=Decimal("3.000"),
+    )
+    registrar_ajuste(
+        presentacion=sobre_minimo,
+        tipo="ajuste_positivo",
+        cantidad="3",
+        motivo="Stock sobre mínimo",
+        usuario=usuario,
+    )
+    en_minimo.activo = False
+    en_minimo.save(update_fields=["activo"])
+
+    respuesta = cliente_administrador.get(RUTA, {"bajo_stock": "true", "activo": "true"})
+
+    assert respuesta.status_code == 200
+    assert [item["id"] for item in respuesta.json()["results"]] == [sobre_minimo.pk]
+
+
+@pytest.mark.django_db
+def test_filtro_bajo_stock_invalido_devuelve_validacion(cliente_administrador):
+    respuesta = cliente_administrador.get(RUTA, {"bajo_stock": "quizas"})
+
+    assert respuesta.status_code == 400
+    assert respuesta.json()["error"]["codigo"] == "validacion"
+    assert "bajo_stock" in respuesta.json()["error"]["detalles"]
+
+
+@pytest.mark.django_db
 def test_ultimo_saldo_por_id_cuando_hay_empate_de_fecha(
     cliente_administrador,
     usuario,

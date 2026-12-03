@@ -1,13 +1,16 @@
+from datetime import datetime
 from decimal import Decimal
+from unittest.mock import patch
 
 import pytest
 from django.core.exceptions import ValidationError
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
+from django.utils import timezone
 
 from catalogo.models import Presentacion
 from inventario.models import AjusteInventario, MovimientoInventario
-from inventario.services import registrar_ajuste
+from inventario.services import registrar_ajuste, saldo_actual
 
 
 def test_existencia_inicial_es_cero(presentacion):
@@ -203,3 +206,33 @@ def test_bloquea_la_presentacion_con_select_for_update(usuario, presentacion):
         )
 
     assert any("FOR UPDATE" in consulta["sql"] for consulta in consultas.captured_queries)
+
+
+@pytest.mark.django_db
+def test_saldo_mas_reciente_desempata_por_id(usuario, presentacion):
+    fecha = timezone.make_aware(datetime(2026, 1, 1, 12, 0, 0))
+
+    with patch("django.utils.timezone.now", return_value=fecha):
+        primero = registrar_ajuste(
+            presentacion=presentacion,
+            tipo="ajuste_positivo",
+            cantidad="2",
+            motivo="Primer conteo",
+            usuario=usuario,
+        )
+        segundo = registrar_ajuste(
+            presentacion=presentacion,
+            tipo="ajuste_positivo",
+            cantidad="3",
+            motivo="Segundo conteo",
+            usuario=usuario,
+        )
+
+    movimientos = list(
+        MovimientoInventario.objects.filter(presentacion=presentacion).order_by("id")
+    )
+    assert movimientos[0].creado_en == movimientos[1].creado_en == fecha
+    assert movimientos[0].id < movimientos[1].id
+    assert saldo_actual(presentacion) == Decimal("5.000")
+    assert presentacion.existencia_actual == Decimal("5.000")
+    assert segundo.pk > primero.pk

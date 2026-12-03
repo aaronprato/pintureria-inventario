@@ -194,4 +194,8 @@ class PresentacionViewSet(CatalogoListadoMixin, CatalogoBaseViewSet):
             if valor is not None:
                 queryset = queryset.filter(**{campo: valor})
 
+        bajo_stock = _parametro_booleano(self.request.query_params, "bajo_stock")
+        if bajo_stock is not None:
+            queryset = queryset.filter(bajo_stock=bajo_stock)
+
         return queryset
