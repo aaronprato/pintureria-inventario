@@ -9,10 +9,13 @@ import { listarCatalogo } from '../api/catalogo.js'
 import { useListaPaginada } from './useListaPaginada.js'
 
 const RESULTADO_VACIO = { count: 0, next: null, previous: null, results: [] }
+const listarPersonalizado = vi.fn()
 
 beforeEach(() => {
   listarCatalogo.mockReset()
   listarCatalogo.mockResolvedValue(RESULTADO_VACIO)
+  listarPersonalizado.mockReset()
+  listarPersonalizado.mockResolvedValue(RESULTADO_VACIO)
 })
 
 describe('useListaPaginada', () => {
@@ -110,5 +113,31 @@ describe('useListaPaginada', () => {
 
     await waitFor(() => expect(result.current.pagina).toBe(1))
     await waitFor(() => expect(result.current.error).toBeNull())
+  })
+
+  it('permite inyectar una función de listado distinta del catálogo', async () => {
+    listarPersonalizado.mockResolvedValue({
+      count: 1,
+      next: null,
+      previous: null,
+      results: [{ id: 4 }],
+    })
+
+    const { result } = renderHook(() =>
+      useListaPaginada({
+        recurso: 'existencias',
+        filtros: { bajo_stock: true },
+        listar: listarPersonalizado,
+      }),
+    )
+
+    await waitFor(() => expect(result.current.cargando).toBe(false))
+
+    expect(listarPersonalizado).toHaveBeenCalledWith('existencias', {
+      bajo_stock: true,
+      page: 1,
+    })
+    expect(result.current.resultados).toEqual([{ id: 4 }])
+    expect(listarCatalogo).not.toHaveBeenCalled()
   })
 })

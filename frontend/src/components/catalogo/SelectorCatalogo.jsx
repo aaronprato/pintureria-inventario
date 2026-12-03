@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 
-import { listarCatalogoActivo, obtenerCatalogo } from '../../api/catalogo.js'
+import { listarCatalogo, listarCatalogoActivo, obtenerCatalogo } from '../../api/catalogo.js'
 import { useDebounce } from '../../hooks/useDebounce.js'
 import { mensajeDeError } from '../../utils/errores.js'
 import estilos from './catalogo.module.css'
@@ -34,6 +34,8 @@ function SelectorCatalogo({
   etiquetaInicial = '',
   valorInicial = '',
   placeholder = 'Buscar…',
+  etiquetaItem,
+  soloActivos = true,
 }) {
   const idGenerado = useId()
   const idControl = id ?? idGenerado
@@ -60,6 +62,7 @@ function SelectorCatalogo({
     : etiquetaInicial && String(value) === String(valorInicial)
       ? etiquetaInicial
       : (etiquetas[claveValor] ?? '')
+  const formatearEtiqueta = etiquetaItem ?? etiquetaPorDefecto
 
   useEffect(() => {
     if (!abierto) {
@@ -93,7 +96,7 @@ function SelectorCatalogo({
         if (vigente) {
           setEtiquetas((previas) => ({
             ...previas,
-            [claveValor]: etiquetaPorDefecto(item),
+            [claveValor]: formatearEtiqueta(item),
           }))
         }
       })
@@ -102,7 +105,16 @@ function SelectorCatalogo({
     return () => {
       vigente = false
     }
-  }, [tieneValor, value, recurso, etiquetaInicial, valorInicial, claveValor, etiquetas])
+  }, [
+    tieneValor,
+    value,
+    recurso,
+    etiquetaInicial,
+    valorInicial,
+    claveValor,
+    etiquetas,
+    formatearEtiqueta,
+  ])
 
   useEffect(() => {
     if (!abierto) {
@@ -115,7 +127,8 @@ function SelectorCatalogo({
     }
 
     let vigente = true
-    listarCatalogoActivo(recurso, {
+    const listar = soloActivos ? listarCatalogoActivo : listarCatalogo
+    listar(recurso, {
       buscar: busquedaDiferida,
       page: pagina,
     })
@@ -153,7 +166,7 @@ function SelectorCatalogo({
     return () => {
       vigente = false
     }
-  }, [abierto, recurso, busquedaDiferida, pagina, claveBusqueda, consulta])
+  }, [abierto, recurso, busquedaDiferida, pagina, claveBusqueda, consulta, soloActivos])
 
   function abrirLista() {
     setAbierto(true)
@@ -168,7 +181,7 @@ function SelectorCatalogo({
       onChange(String(item.id))
       setEtiquetas((previas) => ({
         ...previas,
-        [`${recurso}|${item.id}`]: etiquetaPorDefecto(item),
+        [`${recurso}|${item.id}`]: formatearEtiqueta(item),
       }))
     }
     setAbierto(false)
@@ -254,7 +267,7 @@ function SelectorCatalogo({
               }
               onClick={() => seleccionar(item)}
             >
-              {etiquetaPorDefecto(item)}
+              {formatearEtiqueta(item)}
             </button>
           ))}
 

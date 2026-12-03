@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 
 import { useAuth } from '../auth/contexto.js'
+import IndicadorStock from '../components/inventario/IndicadorStock.jsx'
 import {
   ADMINISTRADOR,
   ALMACENISTA,
@@ -61,6 +62,8 @@ function Panel() {
       <p className={estilos.descripcion}>
         Selecciona un módulo para comenzar. Las opciones visibles dependen de tu rol.
       </p>
+
+      <IndicadorStock />
 
       <div className={estilos.grilla}>
         {disponibles.map((modulo) => (

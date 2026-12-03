@@ -4,8 +4,11 @@ import {
   ADMINISTRADOR,
   ALMACENISTA,
   VENDEDOR,
+  puedeAccederInventario,
   puedeAccederCatalogo,
+  puedeAjustarInventario,
   puedeEditarCatalogo,
+  puedeVerKardex,
   puedeVerCostos,
 } from './roles.js'
 
@@ -26,6 +29,25 @@ describe('permisos de catálogo', () => {
     expect(puedeEditarCatalogo(vendedor)).toBe(false)
     expect(puedeEditarCatalogo(sinRol)).toBe(false)
     expect(puedeEditarCatalogo(superusuario)).toBe(true)
+  })
+
+  describe('permisos de inventario', () => {
+    it('permite existencias a roles operativos y restringe Kardex y ajustes', () => {
+      for (const usuario of [administrador, almacenista, vendedor]) {
+        expect(puedeAccederInventario(usuario)).toBe(true)
+      }
+      expect(puedeAccederInventario(sinRol)).toBe(false)
+      expect(puedeAccederInventario(superusuario)).toBe(true)
+
+      for (const usuario of [administrador, almacenista, superusuario]) {
+        expect(puedeVerKardex(usuario)).toBe(true)
+        expect(puedeAjustarInventario(usuario)).toBe(true)
+      }
+      expect(puedeVerKardex(vendedor)).toBe(false)
+      expect(puedeAjustarInventario(vendedor)).toBe(false)
+      expect(puedeVerKardex(sinRol)).toBe(false)
+      expect(puedeAjustarInventario(sinRol)).toBe(false)
+    })
   })
 
   it('solo Administrador y Almacenista pueden ver costos', () => {

@@ -6,7 +6,12 @@ import { useDebounce } from './useDebounce.js'
 const RESULTADO_VACIO = { count: 0, next: null, previous: null, results: [] }
 const ESTADO_INICIAL = { solicitud: null, datos: RESULTADO_VACIO, error: null }
 
-export function useListaPaginada({ recurso, filtros = {}, debounceMs = 300 } = {}) {
+export function useListaPaginada({
+  recurso,
+  filtros = {},
+  debounceMs = 300,
+  listar = listarCatalogo,
+} = {}) {
   const [buscar, setBuscar] = useState('')
   const busquedaDiferida = useDebounce(buscar, debounceMs)
   const [estadoPagina, setEstadoPagina] = useState({ clave: '', pagina: 1 })
@@ -34,7 +39,7 @@ export function useListaPaginada({ recurso, filtros = {}, debounceMs = 300 } = {
       delete parametros.buscar
     }
 
-    listarCatalogo(recurso, { ...parametros, page: pagina })
+    listar(recurso, { ...parametros, page: pagina })
       .then((respuesta) => {
         if (activo) {
           setEstado({ solicitud, datos: respuesta, error: null })
@@ -58,7 +63,7 @@ export function useListaPaginada({ recurso, filtros = {}, debounceMs = 300 } = {
     return () => {
       activo = false
     }
-  }, [recurso, clave, pagina, solicitud])
+  }, [listar, recurso, clave, pagina, solicitud])
 
   return {
     buscar,

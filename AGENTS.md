@@ -1,9 +1,12 @@
 # AGENTS.md
 
 ## Estado actual
-- Repo greenfield: sin commits, README, manifiestos ni código. `backend/` y `frontend/` están vacíos.
+- Fase 1 implementada: API base (`/api/`), autenticación JWT y frontend con login y navegación por roles.
+- Fase 2A implementada: API REST de catálogo y pantallas de catálogo.
+- Fase 2B implementada: API de inventario/Kardex, ajustes, alertas con filtro `bajo_stock` y pantallas de inventario.
+- Quedan pendientes: las demás fases del MVP y la Fase 2 de requisitos (`docs/requisitos.md` §4).
 - `docs/requisitos.md` es la fuente de verdad. Léela antes de implementar; si este archivo la contradice, avisa y prioriza los requisitos.
-- No asumas que Django, pytest, Ruff o npm ya están configurados: hoy no hay nada que ejecutar. Verifica antes de dar comandos por válidos.
+- Django, pytest, Ruff, npm y el frontend ya están configurados y con suite ejecutable. Verifica antes de dar comandos por válidos.
 
 ## Alcance
 - Implementa solo el MVP: `docs/requisitos.md` §3.1–3.4.
@@ -14,8 +17,8 @@
   - El comprobante del MVP es una nota de entrega imprimible desde el navegador.
   - Aun así, cada venta debe llevar UUID para la futura sincronización offline.
 
-## Stack objetivo (aún sin scaffolding)
-- Backend: Python 3.11+, Django 5.x, DRF, JWT con `djangorestframework-simplejwt`, PostgreSQL (SQLite solo para pruebas rápidas locales).
+## Stack
+- Backend: Python 3.13, Django 5.x, DRF, JWT con `djangorestframework-simplejwt`, PostgreSQL (SQLite solo para pruebas rápidas locales).
 - Frontend: React 18 + Vite, React Router, Axios, npm.
 - Tests/lint: pytest + pytest-django y Ruff; ESLint + Prettier.
 - No agregues dependencias nuevas sin avisar y justificar.
@@ -37,6 +40,14 @@
 - Lógica de negocio en servicios o métodos del modelo, no en las vistas. Usar `ModelSerializer`, `ViewSet` y `DefaultRouter`.
 - Operaciones que afectan stock dentro de `transaction.atomic()`.
 - No agregues `fetch`/`axios` sueltos en componentes.
+- `error.detalles` es opcional y todos sus valores son listas de mensajes, también en errores de negocio con valores sueltos. Normalizado en `config/exceptions.py` (`_detalles_como_listas`).
+
+## Convenciones de la Fase 2B (inventario/Kardex)
+- El Kardex y los ajustes se consideran inmutables y de solo lectura; el único endpoint que escribe es `POST /api/inventario/ajustes/`.
+- Los movimientos de inventario se crean solo desde los services; las vistas no escriben saldos directamente.
+- Las existencias se consultan en `/api/presentaciones/` con el filtro `bajo_stock`.
+- El último saldo del Kardex se desempata por `-id`.
+- El Vendedor no accede a Kardex ni a ajustes; solo consultas de existencias y alertas.
 
 ## Reglas de datos
 - Esquema en 3FN: marcas, categorías, unidades, colores y acabados son tablas, no texto repetido.
