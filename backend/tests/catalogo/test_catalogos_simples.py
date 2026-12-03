@@ -20,6 +20,18 @@ def test_crea_y_devuelve_el_nombre(modelo, usuario):
 
 @pytest.mark.parametrize("modelo", CATALOGOS_SIMPLES)
 @pytest.mark.django_db
+def test_activo_por_defecto(modelo, usuario):
+    registro = modelo.objects.create(
+        nombre="Prueba",
+        creado_por=usuario,
+        actualizado_por=usuario,
+    )
+
+    assert registro.activo is True
+
+
+@pytest.mark.parametrize("modelo", CATALOGOS_SIMPLES)
+@pytest.mark.django_db
 def test_nombre_es_unico(modelo, usuario):
     modelo.objects.create(nombre="Repetido", creado_por=usuario, actualizado_por=usuario)
 

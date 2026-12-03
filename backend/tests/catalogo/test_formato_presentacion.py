@@ -29,6 +29,13 @@ def test_crea_formato_y_devuelve_nombre(usuario, unidad):
 
 
 @pytest.mark.django_db
+def test_activo_por_defecto(usuario, unidad):
+    formato = construir_formato(usuario, unidad)
+
+    assert formato.activo is True
+
+
+@pytest.mark.django_db
 def test_nombre_es_unico(usuario, unidad):
     construir_formato(usuario, unidad).save()
 

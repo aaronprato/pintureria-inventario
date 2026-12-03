@@ -8,6 +8,7 @@ from comun.models import ModeloAuditable
 
 class Categoria(ModeloAuditable):
     nombre = models.CharField(max_length=100, unique=True)
+    activo = models.BooleanField(default=True, db_index=True)
 
     class Meta:
         ordering = ["nombre"]
@@ -20,6 +21,7 @@ class Categoria(ModeloAuditable):
 
 class Marca(ModeloAuditable):
     nombre = models.CharField(max_length=100, unique=True)
+    activo = models.BooleanField(default=True, db_index=True)
 
     class Meta:
         ordering = ["nombre"]
@@ -33,6 +35,7 @@ class Marca(ModeloAuditable):
 class UnidadMedida(ModeloAuditable):
     nombre = models.CharField(max_length=50, unique=True)
     abreviatura = models.CharField(max_length=10, unique=True)
+    activo = models.BooleanField(default=True, db_index=True)
 
     class Meta:
         ordering = ["nombre"]
@@ -45,6 +48,7 @@ class UnidadMedida(ModeloAuditable):
 
 class Color(ModeloAuditable):
     nombre = models.CharField(max_length=50, unique=True)
+    activo = models.BooleanField(default=True, db_index=True)
 
     class Meta:
         ordering = ["nombre"]
@@ -57,6 +61,7 @@ class Color(ModeloAuditable):
 
 class Acabado(ModeloAuditable):
     nombre = models.CharField(max_length=50, unique=True)
+    activo = models.BooleanField(default=True, db_index=True)
 
     class Meta:
         ordering = ["nombre"]
@@ -75,6 +80,7 @@ class FormatoPresentacion(ModeloAuditable):
         decimal_places=3,
         validators=[MinValueValidator(Decimal("0.001"))],
     )
+    activo = models.BooleanField(default=True, db_index=True)
 
     class Meta:
         ordering = ["nombre"]

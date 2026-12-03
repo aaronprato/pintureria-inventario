@@ -14,7 +14,8 @@ from comun.admin import AuditoriaAdminMixin
 
 
 class CatalogoSimpleAdmin(AuditoriaAdminMixin, admin.ModelAdmin):
-    list_display = ("nombre", "actualizado_en")
+    list_display = ("nombre", "activo", "actualizado_en")
+    list_filter = ("activo",)
     search_fields = ("nombre",)
     readonly_fields = ("creado_en", "actualizado_en")
 
@@ -41,16 +42,18 @@ class AcabadoAdmin(CatalogoSimpleAdmin):
 
 @admin.register(UnidadMedida)
 class UnidadMedidaAdmin(AuditoriaAdminMixin, admin.ModelAdmin):
-    list_display = ("nombre", "abreviatura", "actualizado_en")
+    list_display = ("nombre", "abreviatura", "activo", "actualizado_en")
+    list_filter = ("activo",)
     search_fields = ("nombre", "abreviatura")
     readonly_fields = ("creado_en", "actualizado_en")
 
 
 @admin.register(FormatoPresentacion)
 class FormatoPresentacionAdmin(AuditoriaAdminMixin, admin.ModelAdmin):
-    list_display = ("nombre", "unidad_medida", "contenido", "actualizado_en")
+    list_display = ("nombre", "unidad_medida", "contenido", "activo", "actualizado_en")
+    list_filter = ("activo",)
     list_select_related = ("unidad_medida",)
-    search_fields = ("nombre",)
+    search_fields = ("nombre", "unidad_medida__nombre")
     readonly_fields = ("creado_en", "actualizado_en")
 
 

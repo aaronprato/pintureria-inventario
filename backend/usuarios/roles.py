@@ -30,3 +30,8 @@ def es_administrador(usuario) -> bool:
 
 def puede_vender(usuario) -> bool:
     return tiene_rol(usuario, ADMINISTRADOR, VENDEDOR)
+
+
+def puede_ver_costos(usuario) -> bool:
+    """Solo Administrador y Almacenista pueden consultar costos."""
+    return tiene_rol(usuario, ADMINISTRADOR, ALMACENISTA)

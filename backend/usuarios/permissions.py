@@ -2,7 +2,14 @@
 
 from rest_framework.permissions import BasePermission
 
-from usuarios.roles import ADMINISTRADOR, ALMACENISTA, es_administrador, puede_vender, tiene_rol
+from usuarios.roles import (
+    ADMINISTRADOR,
+    ALMACENISTA,
+    VENDEDOR,
+    es_administrador,
+    puede_vender,
+    tiene_rol,
+)
 
 
 class EsAdministrador(BasePermission):
@@ -21,6 +28,15 @@ class EsAdministradorOAlmacenista(BasePermission):
 
     def has_permission(self, request, view) -> bool:
         return tiene_rol(request.user, ADMINISTRADOR, ALMACENISTA)
+
+
+class PuedeConsultarCatalogo(BasePermission):
+    """Permite consultar el catálogo a los tres roles operativos."""
+
+    message = "El usuario no tiene permiso para consultar el catálogo."
+
+    def has_permission(self, request, view) -> bool:
+        return tiene_rol(request.user, ADMINISTRADOR, ALMACENISTA, VENDEDOR)
 
 
 class PuedeVender(BasePermission):
