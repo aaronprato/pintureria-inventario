@@ -2,7 +2,13 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import client, { configurarManejadorSesionExpirada } from '../api/client.js'
-import { guardarTokens, haySesionGuardada, limpiarTokens } from '../api/tokens.js'
+import {
+  guardarTokens,
+  haySesionGuardada,
+  leerAccessToken,
+  leerRefreshToken,
+  limpiarTokens,
+} from '../api/tokens.js'
 import { AuthContext } from './contexto.js'
 
 export function AuthProvider({ children }) {
@@ -11,9 +17,24 @@ export function AuthProvider({ children }) {
   const navigate = useNavigate()
 
   const logout = useCallback(() => {
+    const access = leerAccessToken()
+    const refresh = leerRefreshToken()
+
     limpiarTokens()
     setUsuario(null)
     navigate('/login', { replace: true })
+
+    // La revocación es best-effort: la sesión local se cierra siempre, aunque
+    // el backend no responda o el token ya no sea válido.
+    if (refresh) {
+      client
+        .post(
+          '/auth/logout/',
+          { refresh },
+          { headers: access ? { Authorization: `Bearer ${access}` } : undefined },
+        )
+        .catch(() => {})
+    }
   }, [navigate])
 
   useEffect(() => {

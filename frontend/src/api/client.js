@@ -44,7 +44,11 @@ function notificarSesionExpirada() {
 
 function esRutaDeAutenticacion(config) {
   const url = config?.url ?? ''
-  return url.includes('/auth/token/') || url.includes('/auth/token/refresh/')
+  return (
+    url.includes('/auth/token/') ||
+    url.includes('/auth/token/refresh/') ||
+    url.includes('/auth/logout/')
+  )
 }
 
 function adjuntarToken(config, access) {

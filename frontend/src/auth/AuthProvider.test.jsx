@@ -137,6 +137,36 @@ describe('AuthProvider', () => {
     expect(result.current.usuario).toBeNull()
     expect(leerAccessToken()).toBeNull()
     expect(leerRefreshToken()).toBeNull()
+    expect(client.post).toHaveBeenLastCalledWith(
+      '/auth/logout/',
+      { refresh: 'refresh-3' },
+      { headers: { Authorization: 'Bearer access-3' } },
+    )
+  })
+
+  it('limpia la sesión local aunque el logout del backend falle', async () => {
+    client.post.mockResolvedValueOnce({
+      data: { access: 'access-5', refresh: 'refresh-5' },
+    })
+    client.post.mockRejectedValueOnce(new Error('Sin conexión'))
+    client.get.mockResolvedValue({ data: perfil })
+
+    const { result } = montar()
+    await waitFor(() => expect(result.current.cargando).toBe(false))
+
+    await act(async () => {
+      await result.current.login('ana', 'clave-segura')
+    })
+
+    act(() => {
+      result.current.logout()
+    })
+
+    await waitFor(() => expect(client.post).toHaveBeenCalledTimes(2))
+
+    expect(result.current.usuario).toBeNull()
+    expect(leerAccessToken()).toBeNull()
+    expect(leerRefreshToken()).toBeNull()
   })
 
   it('reacciona al aviso de sesión expirada del cliente HTTP', async () => {

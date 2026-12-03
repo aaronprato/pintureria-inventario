@@ -12,6 +12,7 @@ siguientes fases.
 | `POST` | `/api/auth/token/` | Público | Login con `username` y `password`. Devuelve `access` y `refresh`. |
 | `POST` | `/api/auth/token/refresh/` | Público | Renueva el access token. Rota el refresh token. |
 | `GET` | `/api/auth/me/` | Autenticado | Datos del usuario y sus roles. |
+| `POST` | `/api/auth/logout/` | Autenticado | Invalida el refresh token recibido. Responde `204`. |
 
 Respuesta de `/api/auth/me/`:
 
@@ -71,6 +72,23 @@ por ejemplo `stock_insuficiente` o `descuento_excedido`.
 - El frontend guarda ambos tokens en `localStorage` y renueva de forma automática ante un `401`.
 - Las peticiones concurrentes comparten una sola renovación para no generar tormentas de refresh.
 
+## Cierre de sesión
+
+`POST /api/auth/logout/` requiere un access token válido y recibe el refresh token en el cuerpo:
+
+```json
+{
+  "refresh": "eyJhbGciOiJIUzI1NiIs..."
+}
+```
+
+- El refresh se agrega a la lista negra; ya no puede usarse en `/api/auth/token/refresh/`.
+- Es idempotente: si el token es inválido, expiró, ya fue revocado o no se envía, responde `204`.
+- El frontend llama al endpoint en segundo plano y limpia los tokens locales siempre, incluso si la
+  llamada falla o el backend no responde.
+- La revocación en el servidor requiere que el access token siga vigente. Si ya expiró, el cierre
+  local se completa igualmente y el refresh debe considerarse no confiable desde el cliente.
+
 ### Limitación conocida
 
 Guardar tokens en `localStorage` los expone ante un XSS. Es una decisión aceptada para el MVP.
@@ -113,7 +131,7 @@ python manage.py makemigrations --check --dry-run
 Frontend (desde `frontend/`):
 
 ```bash
-npm run test:run
+npm test
 npm run lint
 npm run format:check
 npm run build

@@ -7,8 +7,8 @@ Interfaz web en React 18 + Vite para el MVP de Pinturería ColorMax C.A.
 ```bash
 npm install
 npm run dev        # http://localhost:5173
-npm run test       # Vitest en modo interactivo
-npm run test:run   # Vitest una sola vez
+npm test           # Vitest una sola vez
+npm run test:watch # Vitest en modo interactivo
 npm run lint
 npm run format
 npm run build
@@ -21,7 +21,8 @@ reintenta las peticiones ante un `401`.
 
 ## Autenticación
 
-- `src/auth/AuthProvider.jsx` restaura la sesión con `/api/auth/me/`.
+- `src/auth/AuthProvider.jsx` restaura la sesión con `/api/auth/me/` y, al cerrar sesión, intenta
+  revocar el refresh token en `/api/auth/logout/` sin bloquear el cierre local.
 - `src/auth/guards.jsx` contiene `RutaProtegida` y `RutaPorRol`.
 - Los tokens se guardan en `localStorage`. Es una limitación conocida del MVP; la mejora futura
   es usar cookies `httpOnly`. Ver `docs/api-fase-1.md`.

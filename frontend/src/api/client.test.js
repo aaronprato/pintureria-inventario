@@ -131,6 +131,33 @@ describe('cliente HTTP', () => {
     expect(respuestas.map((respuesta) => respuesta.data.url)).toEqual(['/uno', '/dos'])
   })
 
+  it('no intenta renovar la sesión cuando falla el logout', async () => {
+    guardarTokens({ access: 'viejo', refresh: 'refresh-1' })
+    const manejador = vi.fn()
+    let llamadasRefresh = 0
+    configurarManejadorSesionExpirada(manejador)
+
+    client.defaults.adapter = async (config) => {
+      throw respuestaDeError(config, 401, { detail: 'Access expirado' })
+    }
+
+    refreshClient.defaults.adapter = async (config) => {
+      llamadasRefresh += 1
+      return respuestaExitosa(config, { access: 'nuevo', refresh: 'refresh-2' })
+    }
+
+    await expect(
+      client.post(
+        '/auth/logout/',
+        { refresh: 'refresh-1' },
+        { headers: { Authorization: 'Bearer viejo' } },
+      ),
+    ).rejects.toBeTruthy()
+
+    expect(llamadasRefresh).toBe(0)
+    expect(manejador).not.toHaveBeenCalled()
+  })
+
   it('no cierra la sesión si el reintento falla con un error distinto de 401', async () => {
     guardarTokens({ access: 'viejo', refresh: 'refresh-1' })
     const manejador = vi.fn()
