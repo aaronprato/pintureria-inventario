@@ -44,8 +44,9 @@ Todos los errores de la API usan la misma estructura:
 }
 ```
 
-`detalles` es opcional. El frontend debe usar `codigo` para decisiones estables y `mensaje` para
-mostrar al usuario.
+`detalles` es opcional. Cuando está presente, cada valor es una lista de mensajes (nunca un texto
+suelto) y los objetos anidados siguen la misma regla. El frontend debe usar `codigo` para decisiones
+estables y `mensaje` para mostrar al usuario.
 
 | Código | HTTP | Uso |
 | :--- | :--- | :--- |

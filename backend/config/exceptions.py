@@ -54,6 +54,21 @@ def _serializar_detalle(valor):
     return str(valor)
 
 
+def _detalles_como_listas(valor):
+    if isinstance(valor, dict):
+        return {str(clave): _detalles_como_listas(contenido) for clave, contenido in valor.items()}
+    if isinstance(valor, (list, tuple)):
+        return [
+            (
+                _detalles_como_listas(contenido)
+                if isinstance(contenido, (dict, list, tuple))
+                else str(contenido)
+            )
+            for contenido in valor
+        ]
+    return [str(valor)]
+
+
 def _detalles_de(exc) -> dict | None:
     if isinstance(exc, DjangoValidationError):
         if hasattr(exc, "message_dict"):
@@ -78,7 +93,7 @@ def _respuesta(
 ) -> Response:
     cuerpo = {"error": {"codigo": codigo, "mensaje": mensaje}}
     if detalles:
-        cuerpo["error"]["detalles"] = detalles
+        cuerpo["error"]["detalles"] = _detalles_como_listas(detalles)
     return Response(cuerpo, status=status_code, headers=headers)
 
 
