@@ -4,6 +4,7 @@ import { useAuth } from '../auth/contexto.js'
 import {
   ADMINISTRADOR,
   ALMACENISTA,
+  ROLES_LECTURA_CATALOGO,
   VENDEDOR,
   nombreVisible,
   tieneAlgunRol,
@@ -32,8 +33,8 @@ const modulos = [
   {
     to: '/catalogo',
     nombre: 'Catálogo',
-    detalle: 'Gestionar productos, presentaciones y precios.',
-    roles: [ADMINISTRADOR, ALMACENISTA],
+    detalle: 'Consultar productos, presentaciones y precios.',
+    roles: ROLES_LECTURA_CATALOGO,
   },
   {
     to: '/usuarios',

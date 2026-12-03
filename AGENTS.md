@@ -28,6 +28,7 @@
   - `ventas`: ventas y detalle (sin clientes en el MVP).
   - `usuarios`: usuarios, roles y autenticación.
 - Frontend: llamadas HTTP centralizadas en `src/api/`; `pages`, `components`, `hooks` y `utils`.
+- Catálogo en el frontend: páginas en `src/pages/catalogo/`, componentes compartidos en `src/components/catalogo/` y API en `src/api/catalogo.js`. Los selectores de formulario piden solo `activo=true` y usan búsqueda remota con paginación.
 
 ## Convenciones
 - Dominio en español sin tildes ni eñes (`Producto`, `stock_minimo`, `/api/productos/`); términos técnicos en inglés (`serializer`, `queryset`).
@@ -49,7 +50,10 @@
 - Operaciones de stock: atómicas y con bloqueo de fila (`select_for_update`).
 - Todo registro de negocio mutable conserva `creado_en` (o `date_joined` en `Usuario`), `actualizado_en`, `creado_por` y `actualizado_por`; el Kardex solo conserva `creado_en` y `creado_por` por ser inmutable.
 - Productos, presentaciones y proveedores con historial no se eliminan: se desactivan. Preferir `on_delete=PROTECT`.
+- El catálogo no implementa `DELETE`: responde `405` con código `metodo_no_permitido`. Para desactivar o reactivar se usa `PATCH` con `{"activo": false}` o `{"activo": true}`.
 - La anulación de una venta genera movimientos inversos y deja la venta en estado "anulada"; no borra nada.
+- El costo promedio (`costo_promedio`) solo lo reciben y muestran Administrador y Almacenista. Vendedor y usuarios sin rol no ven la columna ni el campo en la API.
+- La búsqueda del catálogo usa `icontains` y aún no normaliza tildes ni eñes. Hasta que se agregue `unaccent`, buscar sin tildes puede no encontrar textos con tilde.
 
 ## Roles (permisos en el backend DRF, no solo en la UI)
 | Rol | Puede |

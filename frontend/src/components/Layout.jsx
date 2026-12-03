@@ -4,6 +4,7 @@ import { useAuth } from '../auth/contexto.js'
 import {
   ADMINISTRADOR,
   ALMACENISTA,
+  ROLES_LECTURA_CATALOGO,
   VENDEDOR,
   etiquetaRoles,
   nombreVisible,
@@ -20,7 +21,7 @@ const navegacion = [
     roles: [ADMINISTRADOR, VENDEDOR, ALMACENISTA],
   },
   { to: '/compras', etiqueta: 'Compras', roles: [ADMINISTRADOR, ALMACENISTA] },
-  { to: '/catalogo', etiqueta: 'Catálogo', roles: [ADMINISTRADOR, ALMACENISTA] },
+  { to: '/catalogo', etiqueta: 'Catálogo', roles: ROLES_LECTURA_CATALOGO },
   { to: '/usuarios', etiqueta: 'Usuarios', roles: [ADMINISTRADOR] },
   { to: '/configuracion', etiqueta: 'Configuración', roles: [ADMINISTRADOR] },
 ]

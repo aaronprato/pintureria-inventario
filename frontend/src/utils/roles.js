@@ -2,6 +2,10 @@ export const ADMINISTRADOR = 'Administrador'
 export const VENDEDOR = 'Vendedor'
 export const ALMACENISTA = 'Almacenista'
 
+export const ROLES_LECTURA_CATALOGO = [ADMINISTRADOR, VENDEDOR, ALMACENISTA]
+export const ROLES_EDICION_CATALOGO = [ADMINISTRADOR, ALMACENISTA]
+export const ROLES_COSTOS = [ADMINISTRADOR, ALMACENISTA]
+
 export function esAdministrador(usuario) {
   return Boolean(usuario?.is_superuser) || Boolean(usuario?.roles?.includes(ADMINISTRADOR))
 }
@@ -12,6 +16,18 @@ export function esAlmacenista(usuario) {
 
 export function puedeVender(usuario) {
   return esAdministrador(usuario) || Boolean(usuario?.roles?.includes(VENDEDOR))
+}
+
+export function puedeEditarCatalogo(usuario) {
+  return tieneAlgunRol(usuario, ROLES_EDICION_CATALOGO)
+}
+
+export function puedeVerCostos(usuario) {
+  return tieneAlgunRol(usuario, ROLES_COSTOS)
+}
+
+export function puedeAccederCatalogo(usuario) {
+  return tieneAlgunRol(usuario, ROLES_LECTURA_CATALOGO)
 }
 
 export function tieneAlgunRol(usuario, roles) {
